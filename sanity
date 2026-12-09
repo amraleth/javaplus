@@ -1,0 +1,27 @@
+#!/bin/bash
+# Sanity check for testinge wheather custom compiler works
+
+set -euo pipefail
+
+printf "\n----------------------\n"
+printf "\nBuilding latest compiler:\n"
+make jdk.compiler
+
+printf "\n----------------------\n"
+printf "\nPackage coPackage compiler and compile it:\n"
+jar cf javaplus-javac.jar -C build/javaplus/jdk/modules/jdk.compiler .
+zip -d javaplus-javac.jar module-info.class
+java --patch-module jdk.compiler=javaplus-javac.jar \
+  -m jdk.compiler/com.sun.tools.javac.Main -d build/sanity/  Sanity.java
+
+printf "\n----------------------\n"
+printf "\nDumping class file:\n"
+javap -c build/sanity/Sanity.class 
+
+printf "\n----------------------\n"
+printf "\nRunning class file:\n"
+java -cp build/sanity Sanity
+
+printf "\n----------------------\n"
+printf "\nOK\n"
+
