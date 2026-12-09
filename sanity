@@ -4,7 +4,7 @@ set -euo pipefail
 
 printf "\n----------------------\n"
 printf "\nCleanup residual files\n"
-rm -r build/sanity
+rm -rf build/sanity
 
 printf "\n----------------------\n"
 printf "\nBuilding latest compiler:\n"
