@@ -207,6 +207,8 @@ public class Tokens {
         GTGTEQ(">>="),
         GTGTGTEQ(">>>="),
         MONKEYS_AT("@"),
+        DOTDOT(".."),
+        DOTDOT_LT("..<"),
         CUSTOM;
 
         public final String name;

@@ -1384,6 +1384,21 @@ public class JavacParser implements Parser {
             return opStackSupply.remove(opStackSupply.size() - 1);
         }
 
+        private JCExpression indexedOrSlice(int pos, JCExpression indexed, JCExpression index) {
+            if (token.kind != DOTDOT && token.kind != DOTDOT_LT) {
+                return F.at(pos).Indexed(indexed, index);
+            }
+            boolean inclusive = token.kind == DOTDOT;
+            nextToken();
+            JCExpression end = term();
+            JCExpression endExclusive = inclusive
+                    ? F.at(pos).Binary(Tag.PLUS, end, F.at(pos).Literal(TypeTag.INT, 1))
+                    : end;
+            return F.at(pos).Apply(List.nil(),
+                    F.at(pos).Select(indexed, names.fromString("substring")),
+                    List.of(index, endExclusive));
+        }
+
     /**
      *  Expression3    = PrefixOp Expression3
      *                 | "(" Expr | TypeNoParams ")" Expression3
@@ -1581,7 +1596,7 @@ public class JavacParser implements Parser {
                                 selectExprMode();
                                 JCExpression t1 = term();
                                 if (!annos.isEmpty()) t = illegal(annos.head.pos);
-                                t = to(F.at(pos).Indexed(t, t1));
+                                t = to(indexedOrSlice(pos, t, t1));
                             }
                             accept(RBRACKET);
                         }

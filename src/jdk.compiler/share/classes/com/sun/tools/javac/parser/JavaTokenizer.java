@@ -612,6 +612,13 @@ public class JavaTokenizer extends UnicodeReader {
         }
     }
 
+    private boolean isDotDot() {
+        int savedPos = position();
+        boolean dotDot = accept("..");
+        reset(savedPos);
+        return dotDot;
+    }
+
     /**
      * Read a number. (Spec. 3.10)
      *
@@ -635,7 +642,7 @@ public class JavaTokenizer extends UnicodeReader {
             scanHexFractionAndSuffix(pos, seendigit);
         } else if (seendigit && radix == 16 && isOneOf('p', 'P')) {
             scanHexExponentAndSuffix(pos);
-        } else if (permitFloatingPoint && is('.')) {
+        } else if (permitFloatingPoint && is('.') && !isDotDot()) {
             putThenNext();
             scanFractionAndSuffix(pos);
         } else if (permitFloatingPoint && isOneOf('e', 'E', 'f', 'F', 'd', 'D')) {
@@ -869,10 +876,8 @@ public class JavaTokenizer extends UnicodeReader {
                         tk = TokenKind.ELLIPSIS;
                     } else {
                         next();
-                        int savePos = position();
-
                         if (accept('.')) {
-                            lexError(savePos, Errors.IllegalDot);
+                            tk = accept('<') ? TokenKind.DOTDOT_LT : TokenKind.DOTDOT;
                         } else if (digit(pos, 10) >= 0) {
                             put('.');
                             scanFractionAndSuffix(pos); // (Spec. 3.10)
