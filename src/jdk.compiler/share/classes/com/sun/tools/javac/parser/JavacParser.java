@@ -735,7 +735,25 @@ public class JavacParser implements Parser {
         return endPosTable.getEndPos(tree);
     }
 
+    /* JavaPlus start */
+    private static final String SLICE_CLASS = "dev.amraleth.javaplus.runtime.Slices";
 
+    private JCExpression sliceCall(int pos, JCExpression target, List<JCExpression> args) {
+        return F.at(pos).Apply(List.nil(),
+                F.at(pos).Select(qualifiedName(pos, SLICE_CLASS), names.fromString("slice")),
+                args.prepend(target));
+    }
+
+    private JCExpression qualifiedName(int pos, String name) {
+        String[] parts = name.split("\\.");
+        JCExpression result = F.at(pos).Ident(names.fromString(parts[0]));
+        for (int i = 0; i < parts.length; i++) {
+            result = F.at(pos).Select(result, names.fromString(parts[i]));
+        }
+        return result;
+    }
+
+    /* JavaPlus end */
 
 /* ---------- parsing -------------- */
 

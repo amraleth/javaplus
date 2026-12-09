@@ -25,3 +25,5 @@ NashornProfile.txt
 **/core.[0-9]*
 
 javaplus-javac.jar
+javaplus/.gradle
+javaplus/**/build
