@@ -1,7 +1,10 @@
 #!/bin/bash
-# Sanity check for testinge wheather custom compiler works
-
+# Sanity check for testing whether custom compiler works.
 set -euo pipefail
+
+printf "\n----------------------\n"
+printf "\nCleanup residual files\n"
+rm -r build/sanity
 
 printf "\n----------------------\n"
 printf "\nBuilding latest compiler:\n"
