@@ -747,7 +747,7 @@ public class JavacParser implements Parser {
     private JCExpression qualifiedName(int pos, String name) {
         String[] parts = name.split("\\.");
         JCExpression result = F.at(pos).Ident(names.fromString(parts[0]));
-        for (int i = 0; i < parts.length; i++) {
+        for (int i = 1; i < parts.length; i++) {
             result = F.at(pos).Select(result, names.fromString(parts[i]));
         }
         return result;
@@ -1416,21 +1416,16 @@ public class JavacParser implements Parser {
 
             JCExpression from = start != null ?  start : F.at(pos).Literal(TypeTag.INT, 0);
             if (inclusive && token.kind == RBRACKET) {
-                return substringCall(pos, indexed, List.of(from));
+                return sliceCall(pos, indexed, List.of(from));
             }
 
             JCExpression end = term();
             JCExpression endExclusive = inclusive
                     ? F.at(pos).Binary(Tag.PLUS, end, F.at(pos).Literal(TypeTag.INT, 1))
                     : end;
-            return substringCall(pos, indexed, List.of(from, endExclusive));
+            return sliceCall(pos, indexed, List.of(from, endExclusive));
         }
 
-        private JCExpression substringCall(int pos, JCExpression target, List<JCExpression> args) {
-            return F.at(pos).Apply(List.nil(),
-                    F.at(pos).Select(target, names.fromString("substring")),
-                    args);
-        }
 
     /**
      *  Expression3    = PrefixOp Expression3
@@ -1882,8 +1877,8 @@ public class JavacParser implements Parser {
                 }
                 if (isMode(EXPR)) {
                     selectExprMode();
-                    JCExpression t1 = term();
-                    t = to(F.at(pos1).Indexed(t, t1));
+                    JCExpression t1 = isRangeToken() ? null : term();
+                    t = to(indexedOrSlice(pos1, t, t1));
                 }
                 accept(RBRACKET);
             } else if (token.kind == DOT) {
