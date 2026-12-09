@@ -1071,11 +1071,14 @@ public class TransTypes extends TreeTranslator {
     }
 
     public void visitIndexed(JCArrayAccess tree) {
+        Type elemtype = types.isArray(tree.indexed.type)
+                 ? types.elemtype(tree.indexed.type)
+                 : tree.type;
         tree.indexed = translate(tree.indexed, erasure(tree.indexed.type));
         tree.index = translate(tree.index, syms.intType);
 
         // Insert casts of indexed expressions as needed.
-        result = retype(tree, types.elemtype(tree.indexed.type), pt);
+        result = retype(tree, elemtype, pt);
     }
 
     // There ought to be nothing to rewrite here;

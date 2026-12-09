@@ -4317,13 +4317,18 @@ public class Attr extends JCTree.Visitor {
         Type owntype = types.createErrorType(tree.type);
         Type atype = attribExpr(tree.indexed, env);
         attribExpr(tree.index, env, syms.intType);
-        if (types.isArray(atype))
+        KindSelector ownkind = KindSelector.VAR;
+        if (types.isArray(atype)) {
             owntype = types.elemtype(atype);
-        else if (!atype.hasTag(ERROR))
+        } else if (types.isSubtype(atype, syms.stringType)) {
+            owntype = syms.charType;
+            ownkind = KindSelector.VAL;
+        } else if (!atype.hasTag(ERROR)) {
             log.error(tree.pos(), Errors.ArrayReqButFound(atype));
+        }
         if (!pkind().contains(KindSelector.VAL))
             owntype = capture(owntype);
-        result = check(tree, owntype, KindSelector.VAR, resultInfo);
+        result = check(tree, owntype, ownkind, resultInfo);
     }
 
     public void visitIdent(JCIdent tree) {

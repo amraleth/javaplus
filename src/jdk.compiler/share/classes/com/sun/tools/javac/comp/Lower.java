@@ -3328,9 +3328,13 @@ public class Lower extends TreeTranslator {
     }
 
     public void visitIndexed(JCArrayAccess tree) {
-        tree.indexed = translate(tree.indexed);
-        tree.index = translate(tree.index, syms.intType);
-        result = tree;
+        if (types.isSubtype(tree.indexed.type, syms.stringType)) {
+            result = makeCall(tree.indexed, names.fromString("charAt"), List.of(tree.index));
+        } else {
+            tree.indexed = translate(tree.indexed);
+            tree.index = translate(tree.index, syms.intType);
+            result = tree;
+        }
     }
 
     public void visitAssign(JCAssign tree) {
