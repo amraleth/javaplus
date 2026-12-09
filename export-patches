@@ -1,0 +1,30 @@
+#!/bin/bash
+# Commits compiler changes (if a message is given) and exports all javaplus commits as patches.
+
+set -euo pipefail
+
+BASE_TAG="jdk-25.0.5-ga"
+BRANCH="javaplus"
+PATCH_DIR="patches/"
+
+cd "$(git rev-parse --show-toplevel)"
+
+if [[ "$(git branch --show-current)" != "$BRANCH" ]]; then
+    echo "Error: not on branch '$BRANCH'" >&2
+    exit 1
+fi
+
+if [[ $# -gt 0 ]]; then
+    git add -A src/jdk.compiler
+    if git diff --cached --quiet; then
+        echo "Error: no compiler changes to commit" >&2
+        exit 1
+    fi
+    git commit -m "$1"
+fi
+
+rm -rf "$PATCH_DIR"
+git format-patch "$BASE_TAG..$BRANCH" -o "$PATCH_DIR" --quiet
+
+printf "\nExported patches to %s:\n" "$PATCH_DIR"
+ls -1 "$PATCH_DIR"
