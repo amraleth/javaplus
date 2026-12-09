@@ -12,7 +12,7 @@ String test = "HELLO WORLD";
 char first = test[0];        // H
 ```
 
-Desugars to `String.charAt`, indices are read-only.
+Indices are read-only.
 
 ### String slicing
 
@@ -23,8 +23,6 @@ test[6..];   // "WORLD"  open end
 test[..4];   // "HELLO"  open start
 test[..<5];  // "HELLO"  open start, exclusive end
 ```
-
-Desugars to `String.substring`.
 
 ### Enhanced while loops
 
