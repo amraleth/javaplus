@@ -1384,19 +1384,34 @@ public class JavacParser implements Parser {
             return opStackSupply.remove(opStackSupply.size() - 1);
         }
 
-        private JCExpression indexedOrSlice(int pos, JCExpression indexed, JCExpression index) {
-            if (token.kind != DOTDOT && token.kind != DOTDOT_LT) {
-                return F.at(pos).Indexed(indexed, index);
+        private boolean isRangeToken() {
+            return token.kind == DOTDOT || token.kind == DOTDOT_LT;
+        }
+
+        private JCExpression indexedOrSlice(int pos, JCExpression indexed, JCExpression start) {
+            if (!isRangeToken()) {
+                return F.at(pos).Indexed(indexed, start);
             }
+
             boolean inclusive = token.kind == DOTDOT;
             nextToken();
+
+            JCExpression from = start != null ?  start : F.at(pos).Literal(TypeTag.INT, 0);
+            if (inclusive && token.kind == RBRACKET) {
+                return substringCall(pos, indexed, List.of(from));
+            }
+
             JCExpression end = term();
             JCExpression endExclusive = inclusive
                     ? F.at(pos).Binary(Tag.PLUS, end, F.at(pos).Literal(TypeTag.INT, 1))
                     : end;
+            return substringCall(pos, indexed, List.of(from, endExclusive));
+        }
+
+        private JCExpression substringCall(int pos, JCExpression target, List<JCExpression> args) {
             return F.at(pos).Apply(List.nil(),
-                    F.at(pos).Select(indexed, names.fromString("substring")),
-                    List.of(index, endExclusive));
+                    F.at(pos).Select(target, names.fromString("substring")),
+                    args);
         }
 
     /**
@@ -1594,7 +1609,7 @@ public class JavacParser implements Parser {
                         } else {
                             if (isMode(EXPR)) {
                                 selectExprMode();
-                                JCExpression t1 = term();
+                                JCExpression t1 = isRangeToken() ? null : term();
                                 if (!annos.isEmpty()) t = illegal(annos.head.pos);
                                 t = to(indexedOrSlice(pos, t, t1));
                             }
@@ -3053,6 +3068,39 @@ public class JavacParser implements Parser {
             return stats.toList();
         }
 
+    private boolean isWhileWithInit() {
+        int depth = 0;
+        for (int i = 1; ; i++) {
+            switch (S.token(i).kind) {
+                case LPAREN, LBRACKET, LBRACE -> depth++;
+                case RPAREN, RBRACKET, RBRACE -> {
+                    if (depth == 0) {
+                        return false;
+                    }
+                    depth--;
+                }
+                case SEMI -> {
+                    if (depth == 0) {
+                        return true;
+                    }
+                }
+                case EOF -> {
+                    return false;
+                }
+                default -> {}
+            }
+        }
+    }
+
+    private JCStatement whileInit(int pos, List<JCStatement> init, JCExpression cond, JCStatement body) {
+        JCStatement exit = F.at(pos).If(
+                F.at(pos).Unary(JCTree.Tag.NOT, F.at(pos).Parens(cond)),
+                F.at(pos).Break(null),
+                null);
+        JCBlock block = F.at(pos).Block(0, init.append(exit).append(body));
+        return F.at(pos).ForLoop(List.nil(), null, List.nil(), block);
+    }
+
     /** Statement =
      *       Block
      *     | IF ParExpression Statement [ELSE Statement]
@@ -3114,6 +3162,15 @@ public class JavacParser implements Parser {
         }
         case WHILE: {
             nextToken();
+            if (isWhileWithInit()) {
+                accept(LPAREN);
+                List<JCStatement> init = forInit();
+                accept(SEMI);
+                JCExpression cond = parseExpression();
+                accept(RPAREN);
+                JCStatement body = parseStatementAsBlock();
+                return whileInit(pos, init, cond, body);
+            }
             JCExpression cond = parExpression();
             JCStatement body = parseStatementAsBlock();
             return F.at(pos).WhileLoop(cond, body);
