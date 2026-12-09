@@ -1,9 +1,9 @@
 public class Sanity {
 
-    private static final String[] ITEMS = {"a", "b", "c", "d"};
+    private static final char[] ITEMS = {'a', 'b', 'c', 'd'};
     private static int cursor = 0;
 
-    static String peek() {
+    static Character peek() {
         return cursor < ITEMS.length ? ITEMS[cursor] : null;
     }
 
@@ -21,7 +21,7 @@ public class Sanity {
         System.out.println(test[..2]);     // Hel
         System.out.println(test[..<2]);    // He
 
-        while (String val = peek(); val != null) {
+        while (Character val = peek(); val != null) {
             System.out.println(val);
             advance();
         }

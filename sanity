@@ -7,6 +7,11 @@ printf "\nCleanup residual files\n"
 rm -rf build/sanity
 
 printf "\n----------------------\n"
+printf "\nPrepare latest runtime\n"
+RUNTIME=javaplus/javaplus-runtime/build/libs/javaplus-runtime-25.jar
+(cd javaplus && ./gradlew -q :javaplus-runtime:jar)
+
+printf "\n----------------------\n"
 printf "\nBuilding latest compiler:\n"
 make jdk.compiler
 
@@ -15,7 +20,7 @@ printf "\nPackage coPackage compiler and compile it:\n"
 jar cf javaplus-javac.jar -C build/javaplus/jdk/modules/jdk.compiler .
 zip -d javaplus-javac.jar module-info.class
 java --patch-module jdk.compiler=javaplus-javac.jar \
-  -m jdk.compiler/com.sun.tools.javac.Main -d build/sanity/  Sanity.java
+   -m jdk.compiler/com.sun.tools.javac.Main -cp "$RUNTIME" -d build/sanity Sanity.java
 
 printf "\n----------------------\n"
 printf "\nDumping class file:\n"
@@ -23,7 +28,7 @@ javap -c build/sanity/Sanity.class
 
 printf "\n----------------------\n"
 printf "\nRunning class file:\n"
-java -cp build/sanity Sanity
+java -cp "build/sanity:$RUNTIME" Sanity
 
 printf "\n----------------------\n"
 printf "\nOK\n"
