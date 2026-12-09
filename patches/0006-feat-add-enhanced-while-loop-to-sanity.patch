@@ -1,0 +1,46 @@
+From 9068bef5ac6566759cf4587000abe0ea8c607129 Mon Sep 17 00:00:00 2001
+From: Patrick Vollandt <patrick@vollandt.dev>
+Date: Wed, 9 Dec 2026 14:14:47 +0100
+Subject: [PATCH 6/7] feat: add enhanced while loop to sanity
+
+---
+ Sanity.java | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/Sanity.java b/Sanity.java
+index 2349695ee1..b410e82bc5 100644
+--- a/Sanity.java
++++ b/Sanity.java
+@@ -1,9 +1,29 @@
+ public class Sanity {
++
++    private static final String[] ITEMS = {"a", "b", "c", "d"};
++    private static int cursor = 0;
++
++    static String peek() {
++        return cursor < ITEMS.length ? ITEMS[cursor] : null;
++    }
++
++    static void advance() {
++        cursor++;
++    }
++
+     public static void main(String[] args) {
+         String test = "Hello World";
+         System.out.println(test[0]);       // H
+ 
+         System.out.println(test[0..<2]);   // He
+         System.out.println(test[0..2]);    // Hel
++        System.out.println(test[1..]);     // ello World
++        System.out.println(test[..2]);     // Hel
++        System.out.println(test[..<2]);    // He
++
++        while (String val = peek(); val != null) {
++            System.out.println(val);
++            advance();
++        }
+     }
+ }
+-- 
+2.47.3
+

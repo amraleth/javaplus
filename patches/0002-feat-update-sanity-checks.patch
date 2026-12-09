@@ -1,0 +1,45 @@
+From cb9d6ae4ec3971d8d0d3d4171a7d4a7842c89e9e Mon Sep 17 00:00:00 2001
+From: Patrick Vollandt <patrick@vollandt.dev>
+Date: Wed, 9 Dec 2026 13:09:32 +0100
+Subject: [PATCH 2/7] feat: update sanity checks
+
+---
+ Sanity.java | 7 ++++---
+ sanity      | 7 +++++--
+ 2 files changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/Sanity.java b/Sanity.java
+index 64524bef24..c9f5d0c609 100644
+--- a/Sanity.java
++++ b/Sanity.java
+@@ -1,5 +1,6 @@
+ public class Sanity {
+-	public static void main(String[] args) {
+-		System.out.println("Hello, World");
+-	}
++    public static void main(String[] args) {
++        String test = "Hello World";
++        System.out.println(test[0]);
++    }
+ }
+diff --git a/sanity b/sanity
+index 614e60f9ba..153dbc2d10 100644
+--- a/sanity
++++ b/sanity
+@@ -1,8 +1,11 @@
+ #!/bin/bash
+-# Sanity check for testinge wheather custom compiler works
+-
++# Sanity check for testing whether custom compiler works.
+ set -euo pipefail
+ 
++printf "\n----------------------\n"
++printf "\nCleanup residual files\n"
++rm -r build/sanity
++
+ printf "\n----------------------\n"
+ printf "\nBuilding latest compiler:\n"
+ make jdk.compiler
+-- 
+2.47.3
+

@@ -1,0 +1,41 @@
+From 39d542e69bb32fb9532443c263284fd811fb77e6 Mon Sep 17 00:00:00 2001
+From: Patrick Vollandt <patrick@vollandt.dev>
+Date: Wed, 9 Dec 2026 13:44:40 +0100
+Subject: [PATCH 4/7] feat: update sanity
+
+---
+ Sanity.java | 5 ++++-
+ sanity      | 2 +-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/Sanity.java b/Sanity.java
+index c9f5d0c609..2349695ee1 100644
+--- a/Sanity.java
++++ b/Sanity.java
+@@ -1,6 +1,9 @@
+ public class Sanity {
+     public static void main(String[] args) {
+         String test = "Hello World";
+-        System.out.println(test[0]);
++        System.out.println(test[0]);       // H
++
++        System.out.println(test[0..<2]);   // He
++        System.out.println(test[0..2]);    // Hel
+     }
+ }
+diff --git a/sanity b/sanity
+index 153dbc2d10..abae0bc194 100644
+--- a/sanity
++++ b/sanity
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ printf "\n----------------------\n"
+ printf "\nCleanup residual files\n"
+-rm -r build/sanity
++rm -rf build/sanity
+ 
+ printf "\n----------------------\n"
+ printf "\nBuilding latest compiler:\n"
+-- 
+2.47.3
+
