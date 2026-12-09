@@ -1,19 +1,39 @@
-# Welcome to OpenJDK 25 Updates!
+# JavaPlus
 
-The JDK 25 Updates project uses two GitHub repositories.
-Updates are continuously developed in the repository [jdk25u-dev](https://github.com/openjdk/jdk25u-dev). This is the repository usually targeted by contributors.
-The [jdk25u](https://github.com/openjdk/jdk25u) repository is used for rampdown of the update releases of jdk25u and only accepts critical changes that must make the next release during rampdown. (You probably do not want to target jdk25u).
+Java with some extra steps. Forked from OpenJDK 25 updates. Modifies the Javac compiler directly,
+so code written using JavaPlus will not compile on other compilers.
 
-For more OpenJDK 25 updates specific information such as timelines and contribution guidelines see the [project wiki page](https://wiki.openjdk.org/display/JDKUpdates/JDK+25u/).
+## Features
 
+### String indexing
 
-For build instructions please see the
-[online documentation](https://openjdk.org/groups/build/doc/building.html),
-or either of these files:
+```java
+String test = "HELLO WORLD";
+char first = test[0];        // H
+```
 
-- [doc/building.html](doc/building.html) (html version)
-- [doc/building.md](doc/building.md) (markdown version)
+Desugars to `String.charAt`, indices are read-only.
 
-See <https://openjdk.org/> for more information about the OpenJDK
-Community and the JDK and see <https://bugs.openjdk.org> for JDK issue
-tracking.
+### String slicing
+
+```java
+test[0..1];  // "HE"     inclusive end
+test[0..<1]; // "H"      exclusive end
+test[6..];   // "WORLD"  open end
+test[..4];   // "HELLO"  open start
+test[..<5];  // "HELLO"  open start, exclusive end
+```
+
+Desugars to `String.substring`.
+
+### Enhanced while loops
+
+```java
+while (String val = peek(); val != null) {
+    System.out.println(val);
+    advance();
+}
+```
+
+Initializer runs before every iteration, as such `val` is a fresh variable in each iteration
+and may be captured in lambdas. `continue` re-evaluates the initializer.
